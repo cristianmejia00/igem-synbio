@@ -123,12 +123,12 @@ and the stricter earliest 5% (`delta_p5_years`, the leading edge of each corpus)
 
 ### `08-appendix.ipynb`
 
-Runs five standalone scripts (in this folder) that back the supplementary
+Runs six standalone scripts (in this folder) that back the supplementary
 figures and robustness checks. They re-use the persisted joint coordinates, so
 no UMAP / BERTopic re-run is needed, but `03-compute_coords` and
 `06-density_comparison` must have run first (today or in an earlier run). The
 scripts do not import `aux/`; they re-implement the logic they need. Run the
-cells top to bottom: §3 and §4 read the table written by §2.
+cells top to bottom: §3, §4 and §6 read the table written by §2.
 
 | § | Script | What it answers | Outputs (`assets/<date>/05/`) |
 |---|---|---|---|
@@ -137,8 +137,9 @@ cells top to bottom: §3 and §4 read the table written by §2.
 | 3 | `geography_topic_matrix.py` | Do outsider-tilted countries concentrate in the iGEM-led overlap topics? | `geography_topic_matrix.tsv`, `geography_topic_matrix.png`, `geography_lead_orientation.png` |
 | 4 | `geography_outsiderness.py` | Do countries stop being outsiders over time (literature-density "outsiderness" score per team)? | `geography_outsiderness_teams.tsv`, `geography_outsiderness_trajectory.tsv`, `geography_outsiderness_trajectory.png`, `geography_outsiderness_field_check.png` |
 | 5 | `precedence_robustness.py` | Does the precedence result survive other year statistics and neighbourhood parameters? | `precedence_robustness.tsv`, `precedence_robustness_sensitivity.tsv`, `precedence_robustness.png` |
+| 6 | `geography_orientation_trajectory.py` | How does each country's position on the §3 plane (LQ × precedence orientation) change across blocks of years (`WINDOWS`)? Left panel raw, right panel relative to all teams in the same window. | `geography_orientation_trajectory.tsv`, `geography_orientation_trajectory.png` |
 
-§3 and §5 also read `overlap_precedence_full.tsv` from `06-density_comparison`.
+§3, §5 and §6 also read `overlap_precedence_full.tsv` from `06-density_comparison`.
 
 ### `09-awards.ipynb`
 
