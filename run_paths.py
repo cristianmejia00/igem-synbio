@@ -57,6 +57,7 @@ DATASETS = {"teams": "00/igem.txt", "papers": "01/synbio_openalex.txt"}
 _CORPUS_DIR = {"teams": "01-teams", "papers": "02-papers"}
 _PRODUCERS = [
     ("00", "igem.txt", "00-IGEM_teams_dataset/read_igem_data.ipynb"),
+    ("00", "igem_participation.tsv", "00-IGEM_teams_dataset/read_igem_data.ipynb"),
     ("01", "synbio_openalex_PART_*.txt", "01-SynBio_OpenAlex_dataset/get_synbio_data.ipynb"),
     ("01", "synbio_openalex.txt", "01-SynBio_OpenAlex_dataset/merge_and_describe.ipynb"),
     ("02", "*_corpus.txt", "02-topic_model/{dir}/get_embeddings.ipynb"),
@@ -76,6 +77,7 @@ _PRODUCERS = [
     ("05", "geography_location_quotient.tsv", "05-reporting/08-appendix.ipynb (geography_lq.py)"),
     ("05", "geography_outsiderness_teams.tsv",
      "05-reporting/08-appendix.ipynb (geography_outsiderness.py)"),
+    ("05", "team_continuity.tsv", "05-reporting/10-team_continuity.ipynb"),
 ]
 
 # Production order *within* a stage, for files where it matters (a later tier is
@@ -87,6 +89,10 @@ _TIERS = {
     "05": [["joint_umap_*_xy.tsv"],
            ["overlap_precedence_full.tsv", "*_preceded.tsv", "geography_outsiderness_teams.tsv"]],
 }
+
+# Files written alongside a corpus but not used to build any later step's files; the
+# staleness check never orders them against other files.
+_SIDE_FILES = {"00/igem_participation.tsv"}
 
 _MTIME_SLACK = 2.0   # seconds; files written in the same step can share a timestamp
 
@@ -113,6 +119,8 @@ def _split(key: str) -> tuple[str, str]:
 def _corpora(key: str) -> set[str]:
     """Which corpus a file belongs to: by name prefix, else by stage (05/06 → both)."""
     stage, name = _split(key)
+    if key in _SIDE_FILES:
+        return set()
     if name.startswith("teams_") or name == "cluster_summary_igem.tsv":
         return {"teams"}
     if name.startswith("papers_") or name == "cluster_summary_papers.tsv":

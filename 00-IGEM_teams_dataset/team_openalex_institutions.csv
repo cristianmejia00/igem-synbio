@@ -1,0 +1,58 @@
+id,name_identity,country,openalex_institutions
+1,BIT,CHN,Beijing Institute of Technology
+2,BIT-China,CHN,Beijing Institute of Technology
+3,BNU-China,CHN,Beijing Normal University
+4,CAU-China,CHN,China Agricultural University
+5,Fudan,CHN,Fudan University
+6,HUST-China,CHN,Huazhong University of Science and Technology
+7,HZAU-China,CHN,Huazhong Agricultural University
+8,Jilin-China,CHN,Jilin University
+9,LZU-China,CHN,Lanzhou University
+10,Nanjing-China,CHN,Nanjing University
+11,NAU-CHINA,CHN,Nanjing Agricultural University
+12,NEFU-China,CHN,Northeast Forestry University
+13,NJU-China,CHN,Nanjing University
+14,NUDT-CHINA,CHN,National University of Defense Technology
+15,OUC-China,CHN,Ocean University of China
+16,Peking,CHN,Peking University
+17,SCU-China,CHN,Sichuan University
+18,SJTU-BioX-Shanghai,CHN,Shanghai Jiao Tong University
+19,SJTU-Software,CHN,Shanghai Jiao Tong University
+20,SYSU-CHINA,CHN,Sun Yat-sen University
+21,SYSU-Software,CHN,Sun Yat-sen University
+22,SZU-China,CHN,Shenzhen University
+23,Tianjin,CHN,Tianjin University
+24,Tsinghua,CHN,Tsinghua University
+25,Tsinghua-A,CHN,Tsinghua University
+26,USTC-Software,CHN,University of Science and Technology of China
+27,WHU-China,CHN,Wuhan University
+28,XJTLU-CHINA,CHN,Xi’an Jiaotong-Liverpool University
+29,XMU-China,CHN,Xiamen University
+30,ZJU-China,CHN,Zhejiang University
+31,Aix-Marseille,FRA,Aix-Marseille Université
+32,Evry-Paris-Saclay,FRA,Université d'Évry Val-d'Essonne
+33,Ionis-Paris,FRA,
+34,Paris-Bettencourt,FRA,Center for Research and Interdisciplinarity; Université Paris Cité
+35,Sorbonne University,FRA,Sorbonne Université
+36,Toulouse-INSA-UT,FRA,Université Toulouse III - Paul Sabatier; Institut National des Sciences Appliquées de Toulouse; Université de Toulouse
+37,Austin-UTexas,USA,The University of Texas at Austin
+38,Cornell,USA,Cornell University
+39,CU-Boulder,USA,University of Colorado Boulder
+40,Duke,USA,Duke University
+41,Gaston_Day_School,USA,
+42,Georgia_State,USA,Georgia State University
+43,Michigan,USA,University of Michigan–Ann Arbor; University of Michigan
+44,Minnesota,USA,University of Minnesota
+45,MIT,USA,Massachusetts Institute of Technology
+46,Purdue,USA,Purdue University West Lafayette
+47,Stony-Brook,USA,Stony Brook University
+48,UCDavis,USA,"University of California, Davis"
+49,UChicago,USA,University of Chicago
+50,UCSC,USA,"University of California, Santa Cruz"
+51,UCSF,USA,"University of California, San Francisco"
+52,UIUC_Illinois,USA,University of Illinois Urbana-Champaign
+53,UMaryland,USA,"University of Maryland, College Park"
+54,Virginia,USA,University of Virginia
+55,Washington,USA,University of Washington
+56,William-and-Mary,USA,William & Mary
+57,WLC-Milwaukee,USA,

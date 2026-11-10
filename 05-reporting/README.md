@@ -30,6 +30,8 @@ summaries are independent of the joint-UMAP chain.
 | `07-precedence_charts.ipynb` | `06` | `overlap_precedence_*.png` |
 | `08-appendix.ipynb` | `03`, `06` | supplementary / robustness tables and figures |
 | `09-awards.ipynb` | `03`, `06`, `08`, `team_awards.tsv` | `awards_*` tables and figure |
+| `10-team_continuity.ipynb` | `00/igem_participation.tsv`, `03`, `06`, `08` §2, `team_awards.tsv`, `team_name_identity.csv` | `team_continuity*` tables and figures |
+| `11-team_orientation_trajectory.ipynb` | `03`, `06`, `10`, `team_openalex_institutions.csv` | `team_orientation_*` tables and figures |
 
 `06-deliverables` needs `01`, `02`, and `06`.
 
@@ -58,7 +60,7 @@ impact-vs-Price-Index scatters (only the second is saved). **Outputs:**
 
 ## Joint-UMAP analysis
 
-Notebooks `03`–`07` and `09` share **one** UMAP projection and are backed by
+Notebooks `03`–`07`, `09` and `10` share **one** UMAP projection and are backed by
 the `aux/` package.
 
 **Unified coordinates.** The projection stacks both corpora and is fit **once**
@@ -134,12 +136,14 @@ cells top to bottom: §3, §4 and §6 read the table written by §2.
 |---|---|---|---|
 | 1 | `density_eras.py` | Is the teams-vs-papers density split stable across eras (2004–2014 vs 2015–2025)? | `density_ratio_eras.png` |
 | 2 | `geography_lq.py` | Which countries are over-represented in iGEM relative to the literature (Location Quotient)? | `geography_location_quotient.tsv`, `geography_lq.png` |
-| 3 | `geography_topic_matrix.py` | Do outsider-tilted countries concentrate in the iGEM-led overlap topics? | `geography_topic_matrix.tsv`, `geography_topic_matrix.png`, `geography_lead_orientation.png` |
+| 3 | `geography_topic_matrix.py` | Do outsider-tilted countries concentrate in the iGEM-led overlap topics? | `geography_topic_matrix.tsv`, `geography_topic_matrix.png`, `geography_lead_orientation.png` (re-rendered by §6, see below) |
 | 4 | `geography_outsiderness.py` | Do countries stop being outsiders over time (literature-density "outsiderness" score per team)? | `geography_outsiderness_teams.tsv`, `geography_outsiderness_trajectory.tsv`, `geography_outsiderness_trajectory.png`, `geography_outsiderness_field_check.png` |
 | 5 | `precedence_robustness.py` | Does the precedence result survive other year statistics and neighbourhood parameters? | `precedence_robustness.tsv`, `precedence_robustness_sensitivity.tsv`, `precedence_robustness.png` |
-| 6 | `geography_orientation_trajectory.py` | How does each country's position on the §3 plane (LQ × precedence orientation) change across blocks of years (`WINDOWS`)? Left panel raw, right panel relative to all teams in the same window. | `geography_orientation_trajectory.tsv`, `geography_orientation_trajectory.png` |
+| 6 | `geography_orientation_trajectory.py` | How does each country's position on the §3 plane (LQ × precedence orientation) change over time? Computed under three window schemes (`SCHEMES`: non-overlapping blocks, cumulative, rolling), each with a raw figure (a country's own orientation) and a relative one (orientation minus all teams' orientation in that window), for every country with `>= MIN_TEAMS` iGEM teams overall — the same population as §3. | one `.tsv` + a `_raw.png` / `_relative.png` pair per scheme, plus one per-country folder per scheme (`geography_orientation_trajectory_raw_by_country/`, `..._cumulative_raw_by_country/`, `..._rolling_raw_by_country/`, one page per country); also re-renders `geography_lead_orientation.png`. All raw figures and per-country pages share one fixed canvas size; the cumulative scheme's axis range is shared with the snapshot (its last point equals that figure's point), blocks and rolling use axes fitted to their own data; see `08-appendix.ipynb` §6 |
 
-§3, §5 and §6 also read `overlap_precedence_full.tsv` from `06-density_comparison`.
+§3, §5 and §6 also read `overlap_precedence_full.tsv` from `06-density_comparison`; §6 also
+needs §3's `geography_topic_matrix.py` module (imported directly, not re-run) for the shared
+population/axes.
 
 ### `09-awards.ipynb`
 
@@ -163,10 +167,67 @@ outsiderness (`geography_outsiderness_teams.tsv` from `08-appendix` §4). It the
 `awards_by_home_cluster.tsv`, `awards_outsiderness_by_track.tsv`,
 `awards_outsiderness.png`.
 
+### `10-team_continuity.ipynb`
+
+Team-level analysis of iGEM teams that take part season after season. A team is
+identified across seasons by its `name_identity` in the hand-checked table
+`00-IGEM_teams_dataset/team_name_identity.csv`, which merges both spelling variants
+(`BGU-Israel` / `BGU_ISRAEL`) and renamed teams (`Paris` → `Paris_Bettencourt`). Names
+not yet in the table count as their own team, with a printed warning.
+Seasons come from `00/igem_participation.tsv` — every accepted, non-high-school
+team-season, including those without an abstract — so a team's history has no false
+gaps; iGEM HQ placeholder registrations (`Example`, … in `PLACEHOLDER_TEAMS`) are
+removed. It then:
+
+- computes per-team participation metrics (seasons, first/last, longest streak,
+  coverage) and classes — one-off / occasional / recurring / veteran — from thresholds
+  set at the top of the notebook;
+- profiles the classes (country, LQ side, section), cohort retention and each season's
+  share of returning teams;
+- follows teams on the joint map: topic loyalty to a home macro cluster against a
+  within-season shuffle null, clusters visited, year-to-year movement;
+- compares the precedence orientation of each class per era, raw and relative to all
+  teams in the era (team–topic links from `geography_orientation_trajectory.load_links`,
+  team-resampled confidence intervals);
+- compares medals by class and by season index (within-team, year-adjusted), and
+  village / finalist / Top-10 rates from 2014.
+
+**Outputs:** `team_continuity.tsv` (one row per team, with its `name_variants`), `team_continuity_topics.tsv`,
+`team_continuity_loyalty.tsv` (topic loyalty by class against the shuffle null),
+`team_continuity_orientation.tsv`, `team_continuity_awards.tsv`, and
+`team_continuity_{veterans,profile,retention,paths,topic_stripes,orientation,awards}.png`; the
+veterans and topic-stripes charts are also saved in two halves (`*_part1.png`, `*_part2.png`)
+for `06-deliverables/team_slides.py`.
+
+### `11-team_orientation_trajectory.ipynb`
+
+Places the veteran teams of China, the USA and France (`COUNTRIES`, `TEAM_CLASS` in the
+setup cell; classes from `10`) on the country plane of the geography appendix —
+Location Quotient (x) × precedence orientation (y) — with each country's own path as the
+reference, so countries and their teams share one frame. It runs
+`team_orientation_trajectory.py`, which reuses `geography_orientation_trajectory.py`'s
+team–topic links, window schemes and figure style. The team analogue of each axis:
+
+- **x — university LQ:** the team's share of iGEM teams in the window (same denominator as
+  the country LQ) divided by its university's share of the papers in the window (one count
+  per distinct institution on a paper). The OpenAlex institution(s) of each team come from
+  the hand-checked `00-IGEM_teams_dataset/team_openalex_institutions.csv`.
+- **y — orientation:** the mean `delta_q1_years` of the team's own links.
+
+Four views: the pooled snapshot (2004–2025), non-overlapping blocks, cumulative windows
+(ending on the snapshot, shared axes) and rolling 5-year windows. A team is skipped in a
+window where its university has no paper or none of its seasons is linked to an overlap
+topic; most points rest on 1–3 linked seasons (the notebook prints a coverage table).
+
+**Outputs:** `team_orientation_<view>.tsv` (`view` = `snapshot`, `blocks`, `cumulative`,
+`rolling`; countries and teams, one row per window), `team_orientation_<view>_<ISO3>.png`
+(one chart per country), `team_orientation_snapshot_all.png` (all three countries), and
+`team_orientation_<view>_by_team/<ISO3>_<team>.png` (one page per team).
+
 ## Shared module — `aux/`
 
 Imported via `sys.path.insert(0, str(Path.cwd()))` then `from aux.<module> import …`.
-Used by notebooks `03`, `04`, `06`, `07`, and `09`; `01`, `02`, and the `08`
+Used by notebooks `03`, `04`, `06`, `07`, `09`, `10`, and `11`; `01`, `02`, and the `08`
 scripts don't use it. Its I/O helpers (`load_plot_data`, `save_coords`,
 `save_precedence`, …) take the `RUN` handle as their first argument.
 
@@ -177,6 +238,7 @@ scripts don't use it. Its I/O helpers (`load_plot_data`, `save_coords`,
 | `labels.py` | Label placement: `add_side_labels`, `add_overlay_labels`, `add_density_labels` |
 | `scatter.py` | `plot_topic_map` (level × label style) and `plot_overlay` |
 | `density.py` | KDE density-ratio grid, heatmap rendering, zone classification, label selection |
+| `teams.py` | `team_identity`: the team each registered name belongs to, from `00-IGEM_teams_dataset/team_name_identity.csv`; `PLACEHOLDER_TEAMS` / `is_placeholder` for the iGEM HQ demo teams |
 | `precedence.py` | `compute_precedence` / `save_precedence`, `gather_year_pools`, `gather_year_grid`, and the violin / dumbbell / diverging / pixel-grid charts |
 
 File locations come from the `RUN` handle, not from `paths.py`.

@@ -20,4 +20,5 @@ labels      : label placement strategies (side, overlay, density)
 scatter     : topic scatter maps and the papers+teams overlay
 density      : KDE density-ratio grid, heatmap rendering, zone classification
 precedence  : temporal-precedence computation and the comparison charts
+teams       : team identities (team_name_identity.csv) and the iGEM HQ placeholder teams
 """

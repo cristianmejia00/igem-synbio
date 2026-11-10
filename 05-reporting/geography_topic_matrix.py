@@ -80,7 +80,16 @@ def nearby_counts(dp, dt, order):
     return pd.DataFrame(rows)
 
 
-def main():
+def compute_matrix():
+    """Country x topic nearby-team counts, and the per-country summary (``disp``)
+    used for the hypothesis scatter. ``disp`` keeps only countries with
+    ``igem_n >= MIN_TEAMS`` total iGEM teams (the same population as
+    ``geography_lq.png``'s bars) — this is the single source of truth other
+    scripts should use if they need the same points as ``geography_lead_orientation.png``
+    (see ``geography_orientation_trajectory.py``).
+
+    Returns a dict: disp, long, order, topic_order, M, dq, log2lq, name_by_iso, lq.
+    """
     dp, dt = load()
     order = (pd.read_csv(RUN.get("05", "overlap_precedence_full.tsv"), sep="\t")
              .sort_values("delta_q1_years")[["topic", "global_name", "delta_q1_years"]]
@@ -121,6 +130,64 @@ def main():
     disp = res[res["igem_n"] >= MIN_TEAMS].dropna(subset=["log2_lq_overlap"]).copy()
     disp = disp.sort_values("log2_lq_overlap", ascending=False).reset_index(drop=True)
 
+    name_by_iso = dict(zip(M.index, range(len(M.index))))
+    topic_idx = {t: j for j, t in enumerate(topic_order)}
+    ct_lq = [log2lq[name_by_iso[r.country], topic_idx[r.topic]] for r in long.itertuples()]
+    long = long.assign(log2_lq_cell=np.round(ct_lq, 3))
+
+    return dict(disp=disp, long=long, order=order, topic_order=topic_order, M=M,
+                dq=dq, log2lq=log2lq, name_by_iso=name_by_iso, lq=lq)
+
+
+def plot_lead_orientation(disp, path, xlim=None, ylim=None, figsize=(9, 6.5), dpi=140,
+                          save_dpi=160, tight=True):
+    """The hypothesis scatter: country log2-LQ vs precedence orientation.
+
+    With ``xlim``/``ylim`` given, the axes are fixed to those bounds instead of
+    auto-scaling. With ``tight=False`` the canvas is saved at exactly
+    ``figsize`` x ``save_dpi`` pixels (no bounding-box crop), so the file can be
+    lined up pixel-for-pixel with another figure using the same bounds and size —
+    see ``geography_orientation_trajectory.py``, which re-renders this figure
+    with axes shared with its cumulative-scheme chart.
+    """
+    x = disp["log2_lq_overlap"].to_numpy()
+    y = disp["lead_orientation_delta_q1"].to_numpy()
+    pr_r, pr_p = pearsonr(x, y)
+    sp_r, sp_p = spearmanr(x, y)
+
+    fig2, ax2 = plt.subplots(figsize=figsize, dpi=dpi)
+    ax2.axhline(0, color="0.6", lw=1); ax2.axvline(0, color="0.6", lw=1)
+    ax2.scatter(x, y, s=30 + 4 * np.sqrt(disp["n_total_nearby"]),
+                c=["#b2182b" if v > 0 else "#2166ac" for v in x], alpha=0.85,
+                edgecolor="white", linewidth=0.4)
+    for r in disp.itertuples():
+        ax2.annotate(r.country, (r.log2_lq_overlap, r.lead_orientation_delta_q1),
+                     fontsize=6.5, alpha=0.8, xytext=(3, 2), textcoords="offset points")
+    ax2.set_xlabel("Country overall Location Quotient  (log2; right = larger share in iGEM than in the literature)")
+    ax2.set_ylabel("Precedence orientation  (mean Δq1 of linked topics, years;\nlower = linked to iGEM-led topics)")
+    ax2.set_title(f"Country Location Quotient vs precedence orientation\n"
+                  f"Pearson r = {pr_r:.2f} (p={pr_p:.2f}), Spearman ρ = {sp_r:.2f}", fontsize=12)
+    ax2.grid(alpha=0.2)
+    if xlim is not None:
+        ax2.set_xlim(xlim)
+    if ylim is not None:
+        ax2.set_ylim(ylim)
+    fig2.tight_layout()
+    if tight:
+        fig2.savefig(path, dpi=save_dpi, bbox_inches="tight")
+    else:
+        fig2.savefig(path, dpi=save_dpi)
+    plt.close(fig2)
+    print(f"Saved → {path}")
+    return pr_r, pr_p, sp_r, sp_p
+
+
+def main():
+    ctx = compute_matrix()
+    disp, long, order = ctx["disp"], ctx["long"], ctx["order"]
+    topic_order, dq, log2lq = ctx["topic_order"], ctx["dq"], ctx["log2lq"]
+    name_by_iso, lq = ctx["name_by_iso"], ctx["lq"]
+
     # ── hypothesis test ───────────────────────────────────────────────────────
     x = disp["log2_lq_overlap"].to_numpy()
     y = disp["lead_orientation_delta_q1"].to_numpy()
@@ -144,16 +211,6 @@ def main():
         print(f'  {r.country:18s}{r.lq_overlap:6.2f}{r.lead_orientation_delta_q1:+8.2f}'
               f'{100*r.frac_participation_in_igem_lead:9.0f}%{r.n_total_nearby:8d}')
 
-    # save long-form matrix with cell LQ
-    long_out = long.merge(res[["country_iso3", "country"]], left_on="country",
-                          right_on="country_iso3", how="left")
-    ct_lq = []
-    name_by_iso = dict(zip(M.index, range(len(M.index))))
-    topic_idx = {t: j for j, t in enumerate(topic_order)}
-    for r in long.itertuples():
-        i, j = name_by_iso[r.country], topic_idx[r.topic]
-        ct_lq.append(log2lq[i, j])
-    long = long.assign(log2_lq_cell=np.round(ct_lq, 3))
     long.to_csv(RUN.out("geography_topic_matrix.tsv"), sep="\t", index=False)
 
     # ── matrix figure ─────────────────────────────────────────────────────────
@@ -161,6 +218,7 @@ def main():
     rows_iso = disp["country_iso3"].tolist()
     ri = {iso: k for k, iso in enumerate(rows_iso)}
     boundary = int((dq < 0).sum())              # first literature-led column
+    topic_idx = {t: j for j, t in enumerate(topic_order)}
 
     fig, ax = plt.subplots(figsize=(20, 11), dpi=140)
     xs, ys, sz, col = [], [], [], []
@@ -196,25 +254,7 @@ def main():
     print(f"\nSaved → {RUN.out('geography_topic_matrix.png')}")
 
     # ── hypothesis scatter ────────────────────────────────────────────────────
-    fig2, ax2 = plt.subplots(figsize=(9, 6.5), dpi=140)
-    ax2.axhline(0, color="0.6", lw=1); ax2.axvline(0, color="0.6", lw=1)
-    ax2.scatter(x, y, s=30 + 4 * np.sqrt(disp["n_total_nearby"]),
-                c=["#b2182b" if v > 0 else "#2166ac" for v in x], alpha=0.85,
-                edgecolor="white", linewidth=0.4)
-    for r in disp.itertuples():
-        ax2.annotate(r.country, (r.log2_lq_overlap, r.lead_orientation_delta_q1),
-                     fontsize=6.5, alpha=0.8, xytext=(3, 2), textcoords="offset points")
-    b, a = np.polyfit(x, y, 1)
-    xr = np.linspace(x.min(), x.max(), 50)
-    ax2.plot(xr, a + b * xr, ls=":", color="0.4", lw=1.3)
-    ax2.set_xlabel("Country overall Location Quotient  (log2; right = outsider-tilted)")
-    ax2.set_ylabel("Precedence orientation  (participation-weighted mean Δq1;\nlower = sits in iGEM-led topics)")
-    ax2.set_title(f"Are outsider geographies also on the iGEM-led side?\n"
-                  f"Pearson r = {pr_r:.2f} (p={pr_p:.2f}), Spearman ρ = {sp_r:.2f}", fontsize=12)
-    ax2.grid(alpha=0.2)
-    fig2.tight_layout()
-    fig2.savefig(RUN.out("geography_lead_orientation.png"), dpi=160, bbox_inches="tight")
-    print(f"Saved → {RUN.out('geography_lead_orientation.png')}")
+    plot_lead_orientation(disp, RUN.out("geography_lead_orientation.png"))
     print(f"Saved → {RUN.out('geography_topic_matrix.tsv')}")
 
 

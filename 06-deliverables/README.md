@@ -8,6 +8,7 @@ Shareable outputs generated from the pipeline results.
 |:-----|:------------|
 | `deliverables.ipynb` | Notebook that builds the two Excel files from upstream TSV/TXT files. |
 | `setup_run.py` | Prepares today's run folder: copies the upstream files the notebook reads into it when missing. |
+| `team_slides.py` | Builds the two team-level slide decks from the results of `05-reporting/10-team_continuity.ipynb` and `11-team_orientation_trajectory.ipynb`. Run `python 06-deliverables/team_slides.py` after those notebooks. |
 | `20260602/` | Snapshot of the 2 June 2026 deliverables: `slides.md` (Marp slide deck, 8 slides), its rendered `slides.pdf`, and the Excel workbooks as of that date. |
 
 ### Outputs (in `assets/<date>/06/`)
@@ -16,6 +17,8 @@ Shareable outputs generated from the pipeline results.
 |:-----|:------------|
 | `synbio_papers.xlsx` | Papers workbook with 3 sheets: **Cluster Summary**, **Paper Assignments**, **Literature Preceded**. |
 | `igem_teams.xlsx` | Teams workbook with 3 sheets: **Cluster Summary**, **Team Assignments**, **iGEM Preceded**. |
+| `team_level_analysis.pptx` | `team_slides.py`, 7 slides: what a team is (with the merged name variants), the four types of team, the veteran teams season by season, countries with veteran teams, topic-map paths and home-cluster loyalty (notebook `10`). |
+| `team_level_analysis_quadrants.pptx` | `team_slides.py`: the veteran teams of China, the USA and France on the Location Quotient × precedence-orientation plane (notebook `11`): how to read, university matching, data coverage, a snapshot of all three countries, per country the snapshot and three time views, then one page per team. |
 
 ### Workbook sheets
 

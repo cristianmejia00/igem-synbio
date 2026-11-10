@@ -34,7 +34,7 @@ per run date, with one sub-folder per code folder (`00` … `06`).
 
 ```text
 assets/2026-09-21/
-  00/  igem.txt, stats_report.md, figures/
+  00/  igem.txt, igem_participation.tsv, stats_report.md, figures/
   01/  synbio_openalex_PART_*.txt, synbio_openalex.txt, stats_report.md, figures/
   02/  embeddings, corpora, topic models, topic info, document topics
   03/  topic names

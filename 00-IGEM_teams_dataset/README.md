@@ -42,6 +42,10 @@ dataset for downstream analysis. All its outputs go to today's run folder,
    `figures/` (`yearly_trend.png`, `country_top20.png`,
    `country_trend_raw.png`, `country_trend_norm.png`, `tracks_top20.png`).
 9. **Export** — saves the cleaned dataset as `igem.txt` (TSV).
+10. **Participation registry** — saves `igem_participation.tsv`: every accepted,
+    non-high-school team-season (`UT`, `Team`, `Year`, `Countries`, `Section`,
+    `Region`), including those dropped from `igem.txt` for lacking an abstract
+    (`has_abstract = False`). Read by `05-reporting/10-team_continuity.ipynb`.
 
 ## Other files
 
@@ -49,3 +53,19 @@ dataset for downstream analysis. All its outputs go to today's run folder,
   `AwardTitle`, `AwardType`, `AwardSubType`, `AwardDecision`, `AwardGroup`,
   `AwardIcon`). It is **not** produced by the notebook; it is an external
   input read by `05-reporting/09-awards.ipynb` (`TeamID` matches `UT`).
+- `team_name_identity.csv` — which registered team names are the same team, checked by
+  hand. Columns: `id` (row number, for finding a row in a meeting), `name_variant` (the
+  name as registered), `name_identity` (the team it belongs to; variants of one team
+  share it), `country` (the country registered with that name). A name is looked up
+  with its country because one name can belong to two teams (`UGA`: University of
+  Georgia, USA, and Université Grenoble Alpes, France). Leave `name_identity` empty for
+  a name that is its own team. iGEM HQ placeholder teams (`Example`, …) are not listed;
+  they are removed in the analysis. It is **not** produced by the notebook; it is read
+  by `05-reporting/10-team_continuity.ipynb` (via `aux/teams.py`). New team names from a
+  data update can be added at the end with the next free `id`.
+- `team_openalex_institutions.csv` — the OpenAlex institution(s) of each team placed in
+  `05-reporting/11-team_orientation_trajectory.ipynb` (the veterans of China, the USA and
+  France), checked by hand. Columns: `id`, `name_identity` (as in
+  `team_name_identity.csv`), `country`, `openalex_institutions` (exact OpenAlex names,
+  separated by `; `; empty = the team's institution has no synthetic-biology paper, so it
+  gets no Location Quotient). Used for the paper side of the university Location Quotient.
