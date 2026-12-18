@@ -5,6 +5,89 @@ still open.
 
 ---
 
+## 2026-12-18 — Regressions, part A: does iGEM come before the literature in a topic?
+
+### Where the results are now
+
+| Folder | What it holds | Status |
+| --- | --- | --- |
+| `assets/2026-12-18/05/` | `regression_topic_*` (panel, Granger table, event study, trend break, figure) | **Latest** |
+| `assets/2026-12-18/00`–`05` | Copies of the upstream files the script reads | Unchanged copies |
+
+Country results are still in `2026-09-21`; team results in `2026-11-10`.
+
+### What we did
+
+**1. Planned the regression programme.** The question is how iGEM affects synbio
+publishing: through *direction* (the literature moves toward topics where teams worked
+first) and through *volume* (more papers from places that run teams). We start with
+design A, a topic × year panel, which tests direction with the data we already have.
+Volume needs institutions matched to OpenAlex (design B) or a country × topic × year panel.
+
+**2. New script `05-reporting/regression_topic_panel.py`** and estimator
+`05-reporting/aux/regression.py` (PPML with high-dimensional fixed effects and
+cluster-robust SEs). The estimator gives the same coefficients as statsmodels'
+Poisson GLM with dummy columns (`--check`). The panel has 225 paper topics × 2004–2025.
+Teams are linked to topics by two rules: the precedence table's **map** neighbourhood,
+applied to all topics, and the nearest topic in **embedding** space. Topic and year fixed
+effects throughout; SEs clustered by topic.
+
+### Results as of today
+
+Coefficients are on log(1 + teams or papers in a 3-year window). Map / embedding rule.
+
+- **Past teams predict a topic's papers** (G1): +0.29 / +0.36 (SE ≈ 0.04).
+- **But future teams predict them as well** (G2 placebo lead): lag +0.16 / +0.24, lead
+  +0.15 / +0.15; lag − lead +0.01 / +0.09, not significant. Teams and papers rise
+  together within a topic.
+- **Teams line up with the topic's future literature, not its past** (R2): this year's
+  teams are predicted by papers of the next 3 years (+0.16 / +0.34), not by papers of the
+  past 3 years (−0.07 / −0.07); lag − lead −0.23 / −0.40, p < 0.01. This is the
+  precedence result in regression form.
+- **With topic-specific linear trends** (G4, R4) the map rule shows nothing. The
+  embedding rule keeps past teams → papers (+0.092, SE 0.042; lag − lead +0.124, SE 0.046)
+  and weakly the reverse asymmetry (p ≈ 0.07).
+- **Event study:** papers are already rising before a topic's first or third team
+  arrives, and keep rising after. In the stacked design the pre-arrival slope is +0.02 to
+  +0.07 a year (significant for the third team). There is **no significant change in
+  slope** (−0.04 to +0.05) **or jump** at arrival under any rule.
+- **Reading:** iGEM teams arrive early in topics that are on the rise. They are a leading
+  indicator of where the literature goes. At the topic level, the data don't show that the
+  teams make the literature grow faster.
+
+### Cautions
+
+- Topics are clusters of papers that exist by 2025, so every topic is one the literature
+  took up. A team area that never became literature is not in the panel. This favours
+  "teams precede growth".
+- The map rule is noisy: one stray team can set a topic's "first arrival". The embedding
+  rule gives every team exactly one topic.
+- The stacked design uses arrival cohorts 2009–2019 only (it needs 5 years before and 6
+  after). The 2005–08 arrivals are only in the TWFE event study.
+- A third of papers are topic −1 outliers. Reassigning them to the nearest topic (B1)
+  doesn't change the results.
+- Run with `IGEM_ALLOW_STALE=1` (the false consistency warning, as before).
+
+### Open items
+
+- [ ] Design A2: country × topic × year (country×year, topic×year and country×topic fixed
+      effects). It tests whether a country's own teams in topic k come before that
+      country's papers in k: volume *from places* and direction together.
+- [ ] Design B/C: institution-level staggered DiD. Needs iGEM institutions (~2,850
+      strings) matched to OpenAlex/ROR and yearly total output per institution.
+- [ ] Optional: a topic-level hazard model for "time to literature take-off", and
+      HonestDiD-style bounds on the event study given the pre-trend.
+- [ ] Nothing from today is committed yet.
+
+### How to rebuild today's results
+
+```bash
+cd 05-reporting
+IGEM_ALLOW_STALE=1 python regression_topic_panel.py --check
+```
+
+---
+
 ## 2026-11-10 — Team identities, veteran teams on the country plane, new team decks
 
 ### Where the results are now

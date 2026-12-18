@@ -32,6 +32,7 @@ summaries are independent of the joint-UMAP chain.
 | `09-awards.ipynb` | `03`, `06`, `08`, `team_awards.tsv` | `awards_*` tables and figure |
 | `10-team_continuity.ipynb` | `00/igem_participation.tsv`, `03`, `06`, `08` §2, `team_awards.tsv`, `team_name_identity.csv` | `team_continuity*` tables and figures |
 | `11-team_orientation_trajectory.ipynb` | `03`, `06`, `10`, `team_openalex_institutions.csv` | `team_orientation_*` tables and figures |
+| `regression_topic_panel.py` (script) | `03`, `06`, embeddings | `regression_topic_*` tables and figure |
 
 `06-deliverables` needs `01`, `02`, and `06`.
 
@@ -224,6 +225,42 @@ topic; most points rest on 1–3 linked seasons (the notebook prints a coverage 
 (one chart per country), `team_orientation_snapshot_all.png` (all three countries), and
 `team_orientation_<view>_by_team/<ISO3>_<team>.png` (one page per team).
 
+## Regression analyses
+
+### `regression_topic_panel.py`
+
+The regression version of the precedence result: does iGEM activity in a topic come
+*before* growth of the literature in that topic, beyond the topic's own trajectory? Run
+it as a script from this folder (`python regression_topic_panel.py`; add `--check` to
+verify the estimator against statsmodels). It takes a few seconds.
+
+It builds a **paper topic × year panel** (225 topics, 2004–2025) of papers and linked
+iGEM team-seasons. Teams are linked to topics under two rules, and everything is run under both:
+
+- **map**: the neighbourhood rule of the precedence table (within `RADIUS_MULT` × the
+  median paper distance on the joint UMAP), applied to *all* paper topics;
+- **embedding**: each team goes to its most similar paper-topic centroid in the shared
+  384-d embedding space.
+
+All models are Poisson (PPML) with topic and year fixed effects and standard errors
+clustered by topic. The estimator is `aux/regression.py`, a high-dimensional fixed-effects
+PPML. The script estimates:
+
+- **Granger-style panel**: papers on teams in the previous 3 years (`G1`), then with the
+  next 3 years as a placebo lead (`G2`), plus the topic's own past papers (`G3`), and with
+  topic linear trends (`G4`). The reverse direction, teams on papers, is `R1`–`R4`.
+  `lag − lead` rows test temporal order directly. Robustness checks: outlier papers
+  reassigned to topics (`B1`), overlap topics only (`B2`), any team as 0/1 (`B3`),
+  no 2025 (`B4`).
+- **Event study** around each topic's first and third linked team: two-way fixed effects
+  (bins −6…+8) and a stacked design (−5…+6, arrival cohorts 2009–2019, never-treated or
+  later-treated topics as controls).
+- **Trend break** in the stacked sample: the slope before arrival, the change in slope
+  after it, and the jump at arrival.
+
+**Outputs:** `regression_topic_panel.tsv`, `regression_topic_granger.tsv`,
+`regression_topic_event.tsv`, `regression_topic_break.tsv`, `regression_topic_event.png`.
+
 ## Shared module — `aux/`
 
 Imported via `sys.path.insert(0, str(Path.cwd()))` then `from aux.<module> import …`.
@@ -239,6 +276,7 @@ scripts don't use it. Its I/O helpers (`load_plot_data`, `save_coords`,
 | `scatter.py` | `plot_topic_map` (level × label style) and `plot_overlay` |
 | `density.py` | KDE density-ratio grid, heatmap rendering, zone classification, label selection |
 | `teams.py` | `team_identity`: the team each registered name belongs to, from `00-IGEM_teams_dataset/team_name_identity.csv`; `PLACEHOLDER_TEAMS` / `is_placeholder` for the iGEM HQ demo teams |
+| `regression.py` | `ppml_hdfe`: Poisson regression with high-dimensional fixed effects (optional group-specific linear trends) and cluster-robust standard errors; used by `regression_topic_panel.py` |
 | `precedence.py` | `compute_precedence` / `save_precedence`, `gather_year_pools`, `gather_year_grid`, and the violin / dumbbell / diverging / pixel-grid charts |
 
 File locations come from the `RUN` handle, not from `paths.py`.
